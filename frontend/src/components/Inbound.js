@@ -1,3 +1,4 @@
+import { saleLocalDate } from '../utils/saleDate';
 import React, { useState, useContext, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { format, addMonths } from 'date-fns';
@@ -60,6 +61,7 @@ const Inbound = ({ handleSaleUpdate }) => {
       const monthsList = [];
       let currentDate = new Date();
       // Get next month as the starting point
+      currentDate.setDate(1);
       currentDate.setMonth(currentDate.getMonth() + 1);
       
       // Generate next 3 months
@@ -99,7 +101,7 @@ const Inbound = ({ handleSaleUpdate }) => {
   const sortedAdvisors = Object.entries(groupedSales)
     .filter(([_, sales]) => 
       sales.some(sale => 
-        months.includes(format(new Date(sale.deliveryDate), 'MMMM yyyy'))
+        months.includes(format(saleLocalDate(sale.deliveryDate), 'MMMM yyyy'))
       )
     )
     .sort(([_, salesA], [__, salesB]) => salesB.length - salesA.length)
@@ -176,7 +178,7 @@ const Inbound = ({ handleSaleUpdate }) => {
                 <div key={`${advisor}-${month}`} className="month-cell">
                   {groupedSales[advisor]
                     ?.filter(sale => 
-                      format(new Date(sale.deliveryDate), 'MMMM yyyy') === month
+                      format(saleLocalDate(sale.deliveryDate), 'MMMM yyyy') === month
                     )
                     .map(sale => (
                       <InboundUnit 

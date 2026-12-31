@@ -1,3 +1,4 @@
+import { saleInDateRange } from '../utils/saleDate';
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { format, startOfMonth, endOfMonth, subYears } from 'date-fns';
@@ -104,16 +105,13 @@ function TVDashboard() {
         .map(u => u.name);
 
       const curMonth = salesRes.data.filter(s => {
-        const d = new Date(s.deliveryDate);
-        return d >= monthStart && d <= monthEnd;
+        return saleInDateRange(s.deliveryDate, monthStart, monthEnd);
       });
 
       const visibleMonth = curMonth.filter(s => !selectedAdvisorSet || selectedAdvisorSet.has(s.advisor));
 
       const prevYear = salesRes.data.filter(s => {
-        const d = new Date(s.deliveryDate);
-        return d >= prevYearStart &&
-          d <= prevYearEnd &&
+        return saleInDateRange(s.deliveryDate, prevYearStart, prevYearEnd) &&
           s.type !== 'Wholesale' &&
           (!selectedAdvisorSet || selectedAdvisorSet.has(s.advisor));
       });

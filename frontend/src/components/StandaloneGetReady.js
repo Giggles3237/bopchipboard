@@ -1,3 +1,4 @@
+import { requireSaleDateKey } from '../utils/saleDate';
 import React, { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../contexts/AuthContext';
@@ -16,7 +17,7 @@ function StandaloneGetReady() {
     chassis: '',
     advisor: auth?.user?.name || '',
     delivered: false,
-    deliveryDate: new Date().toISOString().split('T')[0],
+    deliveryDate: requireSaleDateKey(new Date()),
     type: ''
   }));
 

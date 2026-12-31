@@ -1,3 +1,4 @@
+import { saleLocalDate } from '../utils/saleDate';
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
 import './SalesTable.css';
@@ -107,7 +108,7 @@ function SalesTable({ sales, onEdit, onDelete }) {
         
         // Special handling for dates
         if (key === 'deliveryDate' && sale[key]) {
-          saleValue = new Date(sale[key]).toLocaleDateString();
+          saleValue = saleLocalDate(sale[key]).toLocaleDateString();
         }
         
         // Special handling for delivered status
@@ -157,7 +158,7 @@ function SalesTable({ sales, onEdit, onDelete }) {
         formatProperCase(sale.color),
         formatProperCase(sale.advisor),
         sale.delivered ? 'Yes' : 'No',
-        sale.deliveryDate ? new Date(sale.deliveryDate).toLocaleDateString() : '',
+        sale.deliveryDate ? saleLocalDate(sale.deliveryDate).toLocaleDateString() : '',
         sale.type
       ].join(','))
     ].join('\n');
@@ -220,7 +221,7 @@ function SalesTable({ sales, onEdit, onDelete }) {
                   {sale.delivered ? 'Yes' : 'No'}
                 </span>
               </td>
-              <td>{sale.deliveryDate ? new Date(sale.deliveryDate).toLocaleDateString() : '-'}</td>
+              <td>{sale.deliveryDate ? saleLocalDate(sale.deliveryDate).toLocaleDateString() : '-'}</td>
               <td>{sale.type}</td>
               {isManagerOrAdmin && (
                 <td className="actions-cell">

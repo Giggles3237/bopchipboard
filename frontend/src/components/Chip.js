@@ -1,3 +1,4 @@
+import { saleLocalDate } from '../utils/saleDate';
 import React, { useState, useContext, useRef, useMemo, useEffect } from 'react';
 import Tooltip from './Tooltip'; // Import the Tooltip component
 import { AuthContext } from '../contexts/AuthContext';
@@ -68,17 +69,12 @@ function Chip({ sale, onEdit, onStatusUpdate }) {
   const formatDateTime = (value) => {
     if (!value) return 'No date set';
 
-    const date = new Date(value);
+    const date = saleLocalDate(value);
     if (Number.isNaN(date.getTime())) {
       return 'No date set';
     }
 
-    return date.toLocaleString([], {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit'
-    });
+    return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
   };
 
   const getRelativeStatus = () => {

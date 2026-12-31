@@ -1,3 +1,4 @@
+import { saleInDateRange, requireSaleDateKey } from './utils/saleDate';
 import React, { useState, useContext, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import axios from 'axios';
@@ -75,8 +76,7 @@ function App() {
         
         // Filter sales within the selected date range
         const filtered = data.filter(sale => {
-          const saleDate = new Date(sale.deliveryDate);
-          return saleDate >= startDate && saleDate <= endDate;
+          return saleInDateRange(sale.deliveryDate, startDate, endDate);
         });
         setFilteredSales(filtered);
       } catch (error) {
@@ -96,8 +96,7 @@ function App() {
   useEffect(() => {
     if (!debouncedSearchTerm && !searchArchive) {
       const filtered = sales.filter(sale => {
-        const saleDate = new Date(sale.deliveryDate);
-        return saleDate >= startDate && saleDate <= endDate;
+        return saleInDateRange(sale.deliveryDate, startDate, endDate);
       });
       setFilteredSales(filtered);
       return;
@@ -111,8 +110,7 @@ function App() {
       if (searchArchive) {
         return matchesSearch;
       } else {
-        const saleDate = new Date(sale.deliveryDate);
-        return matchesSearch && saleDate >= startDate && saleDate <= endDate;
+        return matchesSearch && saleInDateRange(sale.deliveryDate, startDate, endDate);
       }
     });
     setFilteredSales(filtered);
@@ -145,7 +143,7 @@ function App() {
       const formattedSale = {
         ...updatedSale,
         delivered: Boolean(updatedSale.delivered),
-        deliveryDate: new Date(updatedSale.deliveryDate).toISOString().split('T')[0]
+        deliveryDate: requireSaleDateKey(updatedSale.deliveryDate)
       };
 
       const response = await axios.put(
@@ -211,8 +209,7 @@ function App() {
         if (isChecked) {
           return matchesSearch;
         } else {
-          const saleDate = new Date(sale.deliveryDate);
-          return matchesSearch && saleDate >= startDate && saleDate <= endDate;
+          return matchesSearch && saleInDateRange(sale.deliveryDate, startDate, endDate);
         }
       });
       setFilteredSales(filtered);
@@ -275,8 +272,7 @@ function App() {
         
         // Update filtered sales if needed
         const filtered = data.filter(sale => {
-          const saleDate = new Date(sale.deliveryDate);
-          return saleDate >= startDate && saleDate <= endDate;
+          return saleInDateRange(sale.deliveryDate, startDate, endDate);
         });
         setFilteredSales(filtered);
       } catch (error) {
