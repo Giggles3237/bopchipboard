@@ -1,3 +1,4 @@
+import { requireSaleDateKey } from '../utils/saleDate';
 import React, { useState, useContext } from 'react';
 import './EditSaleForm.css';
 import { AuthContext } from '../contexts/AuthContext';
@@ -6,7 +7,7 @@ function EditSaleForm({ sale, onSubmit, onCancel }) {
   const { auth } = useContext(AuthContext);
   const [formData, setFormData] = useState({
     ...sale,
-    deliveryDate: sale.deliveryDate.toISOString().split('T')[0],
+    deliveryDate: requireSaleDateKey(sale.deliveryDate),
     advisor: auth?.user?.name
   });
 
@@ -22,7 +23,7 @@ function EditSaleForm({ sale, onSubmit, onCancel }) {
     e.preventDefault();
     const submissionData = {
       ...formData,
-      deliveryDate: new Date(formData.deliveryDate),
+      deliveryDate: requireSaleDateKey(formData.deliveryDate),
       advisor: auth?.user?.name
     };
     

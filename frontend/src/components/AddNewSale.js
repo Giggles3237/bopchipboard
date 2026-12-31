@@ -2,7 +2,7 @@ import React, { useContext, useState, useEffect } from 'react';
 import EditSaleForm from './EditSaleForm';
 import axios from 'axios';
 import { AuthContext } from '../contexts/AuthContext';
-import { format } from 'date-fns';
+import { requireSaleDateKey } from '../utils/saleDate';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../config';
 
@@ -40,7 +40,7 @@ function AddNewSale() {
     color: '',
     advisor: '',
     delivered: false,
-    deliveryDate: new Date().toISOString().split('T')[0],
+    deliveryDate: requireSaleDateKey(new Date()),
     type: ''
   };
 
@@ -51,7 +51,7 @@ function AddNewSale() {
       const saleToSubmit = {
         ...newSale,
         advisor: newSale.advisor || auth?.user?.name,
-        deliveryDate: format(new Date(newSale.deliveryDate), 'yyyy-MM-dd'),
+        deliveryDate: requireSaleDateKey(newSale.deliveryDate),
         year: parseInt(newSale.year) || new Date().getFullYear(),
         delivered: Boolean(newSale.delivered)
       };

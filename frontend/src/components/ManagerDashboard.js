@@ -1,3 +1,4 @@
+import { saleLocalDate, saleInDateRange } from '../utils/saleDate';
 import React, { useState, useEffect, useContext, useCallback } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
 import axios from 'axios';
@@ -155,15 +156,14 @@ function ManagerDashboard() {
       });
 
       const allSales = response.data.filter(sale => 
-        new Date(sale.deliveryDate) >= startDate
+        saleInDateRange(sale.deliveryDate, startDate, null)
       );
       setTeamSalesData(allSales);
 
       // Filter sales based on selected time frame
       const dateRange = getDateRange();
       const filteredSales = allSales.filter(sale => {
-        const saleDate = new Date(sale.deliveryDate);
-        return saleDate >= dateRange.start && saleDate <= dateRange.end;
+        return saleInDateRange(sale.deliveryDate, dateRange.start, dateRange.end);
       });
       setCurrentMonthSales(filteredSales);
 
@@ -186,7 +186,7 @@ function ManagerDashboard() {
 
     return months.map(month => {
       const monthSales = teamSalesData.filter(sale => 
-        format(new Date(sale.deliveryDate), 'MMM yyyy') === month
+        format(saleLocalDate(sale.deliveryDate), 'MMM yyyy') === month
       );
 
       const salesByMember = {};

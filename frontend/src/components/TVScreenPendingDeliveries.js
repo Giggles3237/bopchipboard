@@ -1,3 +1,4 @@
+import { saleLocalDate, saleDateKey } from '../utils/saleDate';
 import React from 'react';
 import './TVScreens.css';
 
@@ -6,10 +7,10 @@ function TVScreenPendingDeliveries({ monthSales }) {
 
   const pending = monthSales
     .filter(s => !s.delivered && s.type !== 'Wholesale')
-    .sort((a, b) => new Date(a.deliveryDate) - new Date(b.deliveryDate));
+    .sort((a, b) => saleLocalDate(a.deliveryDate) - saleLocalDate(b.deliveryDate));
 
-  const fmt = (d) => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—';
-  const isOverdue = (d) => d && new Date(d) < today;
+  const fmt = (d) => d ? saleLocalDate(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—';
+  const isOverdue = (d) => Boolean(saleDateKey(d) && saleDateKey(d) < saleDateKey(today));
 
   return (
     <div className="tv-screen">

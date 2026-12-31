@@ -1,3 +1,4 @@
+import { saleLocalDate, saleInDateRange } from '../utils/saleDate';
 import React, { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
 import axios from 'axios';
@@ -89,14 +90,14 @@ function SalespersonDashboard() {
 
         // Store all sales for team calculations
         const allSales = response.data.filter(sale => 
-          new Date(sale.deliveryDate) >= startDate
+          saleInDateRange(sale.deliveryDate, startDate, null)
         );
         setTeamSalesData(allSales);
 
         // Filter sales for selected advisor and past 24 months
         const userSales = response.data.filter(sale => 
           sale.advisor === selectedAdvisor &&
-          new Date(sale.deliveryDate) >= startDate
+          saleInDateRange(sale.deliveryDate, startDate, null)
         );
 
         setSalesData(userSales);
@@ -105,8 +106,7 @@ function SalespersonDashboard() {
         const currentMonthStart = startOfMonth(new Date());
         const currentMonthEnd = endOfMonth(new Date());
         const thisMonthSales = userSales.filter(sale => 
-          new Date(sale.deliveryDate) >= currentMonthStart &&
-          new Date(sale.deliveryDate) <= currentMonthEnd
+          saleInDateRange(sale.deliveryDate, currentMonthStart, currentMonthEnd)
         );
         setCurrentMonthSales(thisMonthSales);
 
@@ -188,7 +188,7 @@ function SalespersonDashboard() {
 
     // Get sales from last 12 months excluding current month
     const last12MonthsSales = sales.filter(sale => {
-      const saleDate = new Date(sale.deliveryDate);
+      const saleDate = saleLocalDate(sale.deliveryDate);
       const monthsAgo = (currentYear - saleDate.getFullYear()) * 12 + (currentMonth - saleDate.getMonth());
       return monthsAgo > 0 && monthsAgo <= 12;
     });
@@ -199,7 +199,7 @@ function SalespersonDashboard() {
 
     // Calculate current year totals for YTD and type counts — wholesale excluded
     const currentYearSales = sales.filter(sale =>
-      new Date(sale.deliveryDate).getFullYear() === currentYear &&
+      saleLocalDate(sale.deliveryDate).getFullYear() === currentYear &&
       sale.type !== 'Wholesale'
     );
 
@@ -211,7 +211,7 @@ function SalespersonDashboard() {
 
     // 2. All non-wholesale sales for best month calculation
     sales.filter(sale => sale.type !== 'Wholesale').forEach(sale => {
-      const month = format(new Date(sale.deliveryDate), 'MMMM yyyy');
+      const month = format(saleLocalDate(sale.deliveryDate), 'MMMM yyyy');
       monthlyTotals[month] = (monthlyTotals[month] || 0) + 1;
     });
 
@@ -243,17 +243,17 @@ function SalespersonDashboard() {
     }
     
     const currentSales = salesData.filter(sale =>
-      format(new Date(sale.deliveryDate), 'MMM yyyy') === monthStr &&
+      format(saleLocalDate(sale.deliveryDate), 'MMM yyyy') === monthStr &&
       sale.type !== 'Wholesale'
     ).length;
 
     const priorYearSales = salesData.filter(sale =>
-      format(new Date(sale.deliveryDate), 'MMM yyyy') === lastYearStr &&
+      format(saleLocalDate(sale.deliveryDate), 'MMM yyyy') === lastYearStr &&
       sale.type !== 'Wholesale'
     ).length;
 
     const monthTeamSales = teamSalesData.filter(sale => 
-      format(new Date(sale.deliveryDate), 'MMM yyyy') === monthStr
+      format(saleLocalDate(sale.deliveryDate), 'MMM yyyy') === monthStr
     );
 
     const teamAvg = monthTeamSales.length / (new Set(monthTeamSales.map(s => s.advisor)).size || 1);

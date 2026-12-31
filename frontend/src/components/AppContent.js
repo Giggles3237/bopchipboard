@@ -1,3 +1,4 @@
+import { requireSaleDateKey } from '../utils/saleDate';
 import React, { useState, useContext, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import axios from 'axios';
@@ -87,7 +88,7 @@ function AppContent() {
       const formattedSale = {
         ...updatedSale,
         delivered: Boolean(updatedSale.delivered),
-        deliveryDate: new Date(updatedSale.deliveryDate).toISOString().split('T')[0]
+        deliveryDate: requireSaleDateKey(updatedSale.deliveryDate)
       };
 
       stateBackup = {
